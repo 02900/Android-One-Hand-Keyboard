@@ -67,12 +67,12 @@ class SuggesterTest {
 
     @Test
     fun `a missed space bar that typed the letter above it is split into two words`() {
-        // The cells above the space bar are t, e, s (Spanish) and z, c (English).
+        // The cells above the space bar are t, e, s (English reuses the Spanish letters grid).
         assertEquals("en méxico", spanish.suggest("enemexico").autoCorrect)
         assertEquals("les caen", spanish.suggest("lesscaen").autoCorrect)
         assertEquals("hola como", spanish.suggest("holaecomo").autoCorrect)
         assertEquals("En méxico", spanish.suggest("Enemexico").autoCorrect)
-        assertEquals("the best", english.suggest("thecbest").autoCorrect)
+        assertEquals("the best", english.suggest("theebest").autoCorrect)
     }
 
     @Test
