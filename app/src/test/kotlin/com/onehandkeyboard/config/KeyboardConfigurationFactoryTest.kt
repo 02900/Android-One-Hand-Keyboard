@@ -6,7 +6,6 @@ import com.onehandkeyboard.core.domain.model.GestureType
 import com.onehandkeyboard.core.domain.model.KeyAction
 import com.onehandkeyboard.enums.Language
 import com.onehandkeyboard.enums.LayoutMode
-import com.onehandkeyboard.input.DeadKeys
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -72,20 +71,48 @@ class KeyboardConfigurationFactoryTest {
     }
 
     @Test
-    fun `spanish letters offer accents, inverted marks and email characters`() {
+    fun `spanish letters offer email characters and no accent dead keys`() {
         val config = factory.getConfiguration(Language.SPANISH, LayoutMode.LETTERS)
         val chars = config.characters()
-        listOf('¿', '¡', '!', '?', '@', '/', '-').forEach { char ->
+        listOf('!', '?', '@', '-').forEach { char ->
             assertTrue("Spanish layout should contain '$char'", char in chars)
         }
+        listOf('¿', '¡').forEach { char -> assertFalse(char in chars) }
 
         val deadKeys =
             config.cells.flatMap { it.actions.values }
                 .filterIsInstance<ActionConfig.Action>()
-                .mapNotNull { (it.keyAction as? KeyAction.DeadKey)?.accent }
-                .toSet()
-        assertEquals(setOf(DeadKeys.ACUTE, DeadKeys.DIAERESIS), deadKeys)
-        "aeiou".forEach { vowel -> assertTrue(vowel in chars) }
+                .filter { it.keyAction is KeyAction.DeadKey }
+        assertTrue(deadKeys.isEmpty())
+    }
+
+    @Test
+    fun `english letters are a copy of the spanish letters`() {
+        val spanish = factory.getConfiguration(Language.SPANISH, LayoutMode.LETTERS)
+        val english = factory.getConfiguration(Language.ENGLISH, LayoutMode.LETTERS)
+        assertEquals(spanish.cells, english.cells)
+        assertEquals(Language.ENGLISH, english.language)
+    }
+
+    @Test
+    fun `spanish letters put every symbol where the symbols layout has it unless a letter takes the slot`() {
+        val letters = factory.getConfiguration(Language.SPANISH, LayoutMode.LETTERS)
+        val symbols = factory.getConfiguration(Language.SPANISH, LayoutMode.SYMBOLS)
+        listOf(0, 1, 2, 4, 5, 6, 8, 9, 10).forEach { index ->
+            val letterCell = letters.cells.first { it.cellIndex == index }
+            val symbolCell = symbols.cells.first { it.cellIndex == index }
+            Direction.values().filter { it != Direction.CENTER }.forEach { direction ->
+                val onLetters = letterCell.getActionFor(GestureType.SWIPE, direction)
+                val onSymbols = symbolCell.getActionFor(GestureType.SWIPE, direction)
+                val letterChar = (onLetters as? ActionConfig.Character)?.char
+                if (letterChar != null && !letterChar.isLetter()) {
+                    assertEquals("cell $index $direction", onSymbols, onLetters)
+                }
+                if (onSymbols is ActionConfig.Character && letterChar?.isLetter() != true) {
+                    assertEquals("cell $index $direction", onSymbols, onLetters)
+                }
+            }
+        }
     }
 
     @Test

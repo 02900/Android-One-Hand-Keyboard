@@ -12,7 +12,6 @@ import com.onehandkeyboard.core.domain.model.Direction.W
 import com.onehandkeyboard.core.domain.model.KeyAction
 import com.onehandkeyboard.enums.Language
 import com.onehandkeyboard.enums.LayoutMode
-import com.onehandkeyboard.input.DeadKeys
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -80,13 +79,12 @@ class KeyboardConfigurationFactory
                 cells = symbolsGrid(),
             )
 
+        /** For now English reuses the Spanish letters grid as-is. */
         private fun createEnglishLetters() =
-            KeyboardConfiguration(
+            createSpanishLetters().copy(
                 name = "English - Letters",
                 description = "English layout with letters - Grid 4x4",
                 language = Language.ENGLISH,
-                mode = LayoutMode.LETTERS,
-                cells = englishLettersGrid(),
             )
 
         private fun createEnglishSymbols() =
@@ -99,28 +97,36 @@ class KeyboardConfigurationFactory
         @Suppress("LongMethod") // layout data: one block per cell
         private fun spanishLettersGrid() =
             keyboardGrid {
+                // Symbols sit on the same key and direction as in symbolsGrid(); letters win where both want a slot.
                 cell(0) {
                     tap('a')
                     swipe(SE, 'v')
+                    swipe(E, '-')
+                    swipe(SW, '$')
                 }
                 cell(1) {
                     tap('n')
                     swipe(N, 'ñ')
                     swipe(S, 'l')
+                    swipe(E, '!')
                 }
                 cell(2) {
                     tap('i')
-                    swipe(W, '?')
-                    swipe(NW, '¿')
                     swipe(SW, 'x')
-                    swipe(S, '!')
-                    swipe(SE, '¡')
+                    swipe(W, '?')
+                    swipe(S, '=')
+                    swipe(SE, '€')
                 }
                 layoutCell(ActionConfig.SwitchLayout)
 
                 cell(4) {
                     tap('d')
                     swipe(E, 'k')
+                    swipe(NE, '%')
+                    swipe(SE, '_')
+                    swipe(SW, '[')
+                    swipe(W, '(')
+                    swipe(NW, '{')
                 }
                 cell(5) {
                     tap('o')
@@ -136,30 +142,36 @@ class KeyboardConfigurationFactory
                 cell(6) {
                     tap('r')
                     swipe(W, 'm')
+                    swipe(NE, '}')
+                    swipe(E, ')')
+                    swipe(SE, ']')
+                    swipe(NW, '|')
+                    swipe(SW, '@')
                 }
                 caseCell()
 
                 cell(8) {
                     tap('t')
                     swipe(NE, 'y')
+                    swipe(W, '*')
+                    swipe(SW, '<')
                 }
                 cell(9) {
                     tap('e')
                     swipe(N, 'w')
                     swipe(E, 'z')
+                    swipe(NW, '"')
                     swipe(SW, ',')
                     swipe(S, '.')
                     swipe(SE, ':')
                     swipe(NE, '\'')
-                    swipe(W, ActionConfig.Action(KeyAction.DeadKey(DeadKeys.ACUTE)))
-                    swipe(NW, ActionConfig.Action(KeyAction.DeadKey(DeadKeys.DIAERESIS)))
                 }
                 cell(10) {
                     tap('s')
                     swipe(NW, 'f')
-                    swipe(S, '@')
-                    swipe(E, '/')
-                    swipe(SW, '-')
+                    swipe(N, '&')
+                    swipe(E, '>')
+                    swipe(W, '#')
                 }
                 backspaceCell()
 
@@ -238,69 +250,6 @@ class KeyboardConfigurationFactory
 
                 cell(12, colSpan = 2) { tap('0') }
                 cell(14) { tap(ActionConfig.Space) }
-                enterCell()
-            }
-
-        private fun englishLettersGrid() =
-            keyboardGrid {
-                cell(0) {
-                    tap('q')
-                    swipe(E, 'w')
-                }
-                cell(1) {
-                    tap('e')
-                    swipe(E, 'r')
-                }
-                cell(2) {
-                    tap('t')
-                    swipe(E, 'y')
-                    swipe(S, 'u')
-                    swipe(W, 'i')
-                    swipe(SW, 'o')
-                    swipe(SE, 'p')
-                }
-                layoutCell(ActionConfig.ShowNumbers)
-
-                cell(4) {
-                    tap('a')
-                    swipe(E, 's')
-                }
-                cell(5) {
-                    tap('d')
-                    swipe(N, 'f')
-                    swipe(E, 'g')
-                    swipe(S, 'h')
-                    swipe(W, 'j')
-                }
-                cell(6) {
-                    tap('k')
-                    swipe(E, 'l')
-                }
-                caseCell()
-
-                cell(8) {
-                    tap('z')
-                    swipe(E, 'x')
-                }
-                cell(9) {
-                    tap('c')
-                    swipe(N, 'v')
-                    swipe(E, 'b')
-                    swipe(S, 'n')
-                    swipe(W, 'm')
-                }
-                cell(10) {
-                    tap(',')
-                    swipe(E, '.')
-                    swipe(N, '?')
-                    swipe(S, '!')
-                    swipe(W, '\'')
-                    swipe(SW, '@')
-                    swipe(SE, '/')
-                }
-                backspaceCell()
-
-                cell(12, colSpan = 3) { tap(ActionConfig.Space) }
                 enterCell()
             }
 
