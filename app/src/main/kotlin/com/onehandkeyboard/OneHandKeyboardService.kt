@@ -19,6 +19,7 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.PaintCompat
 import androidx.core.view.inputmethod.EditorInfoCompat
 import com.onehandkeyboard.core.design.theme.ThemeManager
 import com.onehandkeyboard.core.domain.model.KeyAction
@@ -618,7 +619,9 @@ class OneHandKeyboardService : InputMethodService() {
         val paint = Paint()
         val groups =
             try {
-                assets.open(EMOJI_LIST).bufferedReader().useLines { EmojiCatalog.parse(it, paint::hasGlyph) }
+                assets.open(EMOJI_LIST).bufferedReader().useLines { lines ->
+                    EmojiCatalog.parse(lines) { PaintCompat.hasGlyph(paint, it) }
+                }
             } catch (e: IOException) {
                 Log.e(TAG, "Cannot read the emoji list", e)
                 emptyList()

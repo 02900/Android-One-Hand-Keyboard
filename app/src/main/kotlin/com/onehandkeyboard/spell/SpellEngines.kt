@@ -8,6 +8,7 @@ import com.onehandkeyboard.enums.LayoutMode
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import java.io.IOException
+import java.util.Collections
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
@@ -39,7 +40,7 @@ class SpellEngines
 
         private val suggesters = ConcurrentHashMap<Language, Suggester>()
         private val userDictionaries = ConcurrentHashMap<Language, UserDictionary>()
-        private val loading = ConcurrentHashMap.newKeySet<Language>()
+        private val loading = Collections.newSetFromMap(ConcurrentHashMap<Language, Boolean>())
 
         fun suggester(language: Language): Suggester? =
             suggesters[language] ?: run {
