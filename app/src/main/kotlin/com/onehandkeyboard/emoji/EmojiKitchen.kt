@@ -117,7 +117,12 @@ class EmojiKitchen private constructor(
         /** The emoji without variation selectors: "❤️" and "❤" are the same emoji here. */
         internal fun key(emoji: String): String =
             buildString {
-                emoji.codePoints().forEach { if (it != VARIATION_SELECTOR) appendCodePoint(it) }
+                var index = 0
+                while (index < emoji.length) {
+                    val codePoint = emoji.codePointAt(index)
+                    if (codePoint != VARIATION_SELECTOR) appendCodePoint(codePoint)
+                    index += Character.charCount(codePoint)
+                }
             }
 
         private fun url(

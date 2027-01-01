@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.widget.Toast
@@ -392,8 +393,13 @@ private suspend fun installUpdate(
 ): UpdateState {
     if (!updater.installer.canInstall()) {
         Toast.makeText(context, "Permite instalar apps de esta fuente", Toast.LENGTH_SHORT).show()
-        val uri = Uri.parse("package:${context.packageName}")
-        context.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, uri))
+        val settings =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${context.packageName}"))
+            } else {
+                Intent(Settings.ACTION_SECURITY_SETTINGS)
+            }
+        context.startActivity(settings)
         return available
     }
     return try {

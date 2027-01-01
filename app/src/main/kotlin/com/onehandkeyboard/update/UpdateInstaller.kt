@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.IntentSender
 import android.content.pm.PackageInstaller
 import android.os.Build
+import android.provider.Settings
 import android.widget.Toast
 import androidx.core.content.IntentCompat
 import com.onehandkeyboard.prefs.KeyboardPreferences
@@ -21,7 +22,14 @@ class UpdateInstaller(
     private val context: Context,
 ) {
     /** Android lets this app open the install screen ("install unknown apps" allowed). */
-    fun canInstall(): Boolean = context.packageManager.canRequestPackageInstalls()
+    fun canInstall(): Boolean =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            context.packageManager.canRequestPackageInstalls()
+        } else {
+            // Before Android 8 it is one switch for every app ("unknown sources").
+            @Suppress("DEPRECATION")
+            Settings.Secure.getInt(context.contentResolver, Settings.Secure.INSTALL_NON_MARKET_APPS, 0) == 1
+        }
 
     /**
      * Updates can go in without asking (Android 12+) once this app installed itself at least once:
