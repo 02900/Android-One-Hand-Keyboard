@@ -45,6 +45,11 @@ class KeyboardPreferences
             get() = prefs.getBoolean(KEY_EXPERT_MODE, false)
             set(value) = prefs.edit().putBoolean(KEY_EXPERT_MODE, value).apply()
 
+        /** How solid the keys and their background are drawn: 1 = opaque, lower lets the app show through. */
+        var keyboardOpacity: Float
+            get() = prefs.getFloat(KEY_OPACITY, 1f).coerceIn(MIN_OPACITY, 1f)
+            set(value) = prefs.edit().putFloat(KEY_OPACITY, value.coerceIn(MIN_OPACITY, 1f)).apply()
+
         /** Folder (Storage Access Framework tree URI) with the user's memes, or null if not set. */
         var memeFolderUri: String?
             get() = prefs.getString(KEY_MEME_FOLDER, null)
@@ -90,6 +95,9 @@ class KeyboardPreferences
             set(value) = prefs.edit().putString(KEY_LAST_RUN_COMMIT, value).apply()
 
         companion object {
+            /** Below this the keys are too faint to find. */
+            const val MIN_OPACITY = 0.2f
+            private const val KEY_OPACITY = "keyboard_opacity"
             private const val KEY_EXPERT_MODE = "expert_mode"
             private const val KEY_AUTO_UPDATE = "auto_update"
             private const val KEY_UPDATE_SERVER = "update_server"

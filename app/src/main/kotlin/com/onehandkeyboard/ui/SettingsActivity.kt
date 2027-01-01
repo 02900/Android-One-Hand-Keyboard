@@ -22,11 +22,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -62,8 +64,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.IOException
 import javax.inject.Inject
+import kotlin.math.roundToInt
 
 /** Keyboard settings: one row per option, label on the left and its control on the right. */
+private const val PERCENT = 100
+
 @AndroidEntryPoint
 class SettingsActivity : ComponentActivity() {
     @Inject
@@ -232,6 +237,18 @@ private fun WritingSettings(
             expertMode = it
             preferences.expertMode = it
         })
+    }
+    var opacity by remember { mutableStateOf(preferences.keyboardOpacity) }
+    SettingRow("Opacidad del teclado", "${(opacity * PERCENT).roundToInt()} % · fondo y teclas") {
+        Slider(
+            value = opacity,
+            onValueChange = {
+                opacity = it
+                preferences.keyboardOpacity = it
+            },
+            valueRange = KeyboardPreferences.MIN_OPACITY..1f,
+            modifier = Modifier.width(160.dp),
+        )
     }
     SettingRow("Palabras aprendidas") {
         OutlinedButton(onClick = {

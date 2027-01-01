@@ -378,6 +378,7 @@ class OneHandKeyboardService : InputMethodService() {
         }
         keyboardView?.previewEnabled = !InputCommitter.isPassword(info)
         keyboardView?.expertMode = preferences.expertMode
+        keyboardView?.applyTheme() // picks up a changed opacity setting
         labels.enterLabel = GestureHintProvider.enterLabelFor(info)
         keyboardView?.refreshLabels()
         keyboardView?.applySuggestionsSetting()

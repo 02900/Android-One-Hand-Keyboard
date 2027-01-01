@@ -141,7 +141,7 @@ class KeyboardView(
         }
 
     private val density = resources.displayMetrics.density
-    private var palette = KeyboardPalette.from(themeManager.currentTheme.value)
+    private var palette = currentPalette()
     private var configuration: KeyboardConfiguration? = null
     private var keys: List<Key> = emptyList()
     private val keysByIndex = HashMap<Int, Key>()
@@ -220,9 +220,13 @@ class KeyboardView(
     }
 
     fun applyTheme() {
-        palette = KeyboardPalette.from(themeManager.currentTheme.value)
+        palette = currentPalette()
         invalidate()
     }
+
+    /** The theme's colors, as see-through as the opacity setting asks. */
+    private fun currentPalette() =
+        KeyboardPalette.from(themeManager.currentTheme.value).withOpacity(prefs.keyboardOpacity)
 
     // ------------------------------------------------------------------
     // Measure / layout

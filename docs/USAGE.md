@@ -99,6 +99,10 @@ Swipe **← on the 123 / ABC key** and speak: the text appears as you talk and i
 
 **Modo experto** (expert mode) in the app: no key shows labels and the preview bubble doesn't appear. Key backgrounds, borders, press highlight, the version label and the suggestion strip stay. Meant for people who know the layout by heart; typing works the same.
 
+## Keyboard opacity
+
+**Opacidad del teclado** (keyboard opacity) in the app: a slider from 20 % to 100 % that makes the keyboard's background and keys see-through. Labels, the preview bubble and the meme and emoji panels stay solid. Most apps shrink to make room for the keyboard, so what shows behind it is usually the app's own background rather than its content.
+
 ## Updates and sharing
 
 - Debug APK only (the release APK has no network access, so these rows don't appear): **Versión → Actualizar** (version → update) checks for a new build when the settings open. With **Actualizar sola** (update by itself, Android 12+), after the first confirmed update the next ones install on their own when the keyboard hides. Details in [UPDATES.md](UPDATES.md).
